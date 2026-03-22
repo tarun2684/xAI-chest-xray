@@ -1,0 +1,15 @@
+flask==3.0.0
+flask-cors==4.0.0
+torch==2.9.0
+torchvision==0.24.0
+git+https://github.com/jacobgil/pytorch-grad-cam.git
+lime==0.2.0.1
+captum==0.7.0
+Pillow==10.4.0
+opencv-python==4.10.0.84
+matplotlib==3.9.2
+reportlab==4.2.2
+numpy==2.1.2
+scikit-image==0.24.0
+scipy==1.14.1
+

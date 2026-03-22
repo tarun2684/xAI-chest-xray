@@ -1,0 +1,59 @@
+# Python cache and compiled files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+venv/
+backend/venv/
+
+# Uploaded files and outputs
+uploads/
+reports/
+*.pdf
+*.jpg
+*.jpeg
+*.png
+*.dcm
+
+# Model/data checkpoints (if any)
+*.h5
+*.pth
+*.pt
+*.ckpt
+*.onnx
+*.npz
+*.npy
+
+# System/IDE files
+.DS_Store
+.vscode/
+.idea/
+
+# Log and temp files
+*.log
+*.tmp
+*.temp
+
+# Jupyter/IPython
+.ipynb_checkpoints/
+
+# Large Python packages (do not track these)
+backend/venv/Lib/site-packages/torch/
+backend/venv/Lib/site-packages/cv2/
+backend/venv/Lib/site-packages/
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Images
+heatmaps/
+saved_images/
+
+# OS
+.DS_Store
+
+# Logs
+*.log

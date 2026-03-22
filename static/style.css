@@ -1,0 +1,153 @@
+/* Custom Styles for Chest X-Ray Explainable AI */
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f8f9fa;
+}
+
+.upload-area {
+    border: 3px dashed #0d6efd;
+    border-radius: 12px;
+    padding: 60px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background-color: #f8f9fa;
+}
+
+.upload-area:hover {
+    background-color: #e7f1ff;
+    border-color: #0a58ca;
+}
+
+.upload-area.dragover {
+    background-color: #cfe2ff;
+    border-color: #0a58ca;
+    transform: scale(1.02);
+}
+
+.upload-area i {
+    color: #0d6efd;
+}
+
+.preview-container {
+    border: 2px solid #dee2e6;
+    border-radius: 8px;
+    padding: 15px;
+    min-height: 300px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: white;
+}
+
+#previewPlaceholder {
+    color: #6c757d;
+}
+
+#previewPlaceholder i {
+    margin-bottom: 10px;
+}
+
+.explanation-card {
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 15px;
+    background-color: white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    transition: transform 0.2s;
+}
+
+.explanation-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+.explanation-card h6 {
+    color: #0d6efd;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.explanation-card img {
+    border: 1px solid #dee2e6;
+    margin: 10px 0;
+}
+
+.progress {
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.card {
+    border: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    border-radius: 12px;
+}
+
+.card-header {
+    border-radius: 12px 12px 0 0 !important;
+    font-weight: bold;
+}
+
+footer {
+    border-top: 2px solid #dee2e6;
+    margin-top: 50px;
+}
+
+.spinner-border {
+    border-width: 0.3em;
+}
+
+.btn {
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-weight: 500;
+}
+
+.btn-lg {
+    padding: 12px 30px;
+    font-size: 1.1rem;
+}
+
+.alert {
+    border-radius: 8px;
+    border: none;
+}
+
+.navbar {
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .upload-area {
+        padding: 40px 15px;
+    }
+    
+    .explanation-card {
+        margin-bottom: 20px;
+    }
+}
+
+/* Animation for results appearing */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#resultsSection {
+    animation: fadeIn 0.5s ease-in;
+}
