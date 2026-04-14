@@ -1,5 +1,5 @@
 # Create test_model_trained.py
-from model import load_model, preprocess_image, predict
+from xray_model import load_model, preprocess_image, predict
 import torch
 
 def test_if_trained():

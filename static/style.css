@@ -1,153 +1,111 @@
-/* Custom Styles for Chest X-Ray Explainable AI */
+/* X:\xAI\xAI-chest-xray\static\style.css */
+:root {
+    --bg-body: #f8fafc;
+    --card-bg: #ffffff;
+    --primary-blue: #2563eb;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --border-color: #e2e8f0;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+}
 
 body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: #f8f9fa;
+    background-color: var(--bg-body);
+    color: var(--text-main);
+    font-family: 'Inter', -apple-system, sans-serif;
+    line-height: 1.5;
 }
 
-.upload-area {
-    border: 3px dashed #0d6efd;
-    border-radius: 12px;
-    padding: 60px 20px;
-    text-align: center;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    background-color: #f8f9fa;
-}
-
-.upload-area:hover {
-    background-color: #e7f1ff;
-    border-color: #0a58ca;
-}
-
-.upload-area.dragover {
-    background-color: #cfe2ff;
-    border-color: #0a58ca;
-    transform: scale(1.02);
-}
-
-.upload-area i {
-    color: #0d6efd;
-}
-
-.preview-container {
-    border: 2px solid #dee2e6;
-    border-radius: 8px;
-    padding: 15px;
-    min-height: 300px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background-color: white;
-}
-
-#previewPlaceholder {
-    color: #6c757d;
-}
-
-#previewPlaceholder i {
-    margin-bottom: 10px;
-}
-
-.explanation-card {
-    border: 1px solid #dee2e6;
-    border-radius: 8px;
-    padding: 15px;
-    background-color: white;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    transition: transform 0.2s;
-}
-
-.explanation-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
-}
-
-.explanation-card h6 {
-    color: #0d6efd;
-    font-weight: bold;
-    margin-bottom: 5px;
-}
-
-.explanation-card img {
-    border: 1px solid #dee2e6;
-    margin: 10px 0;
-}
-
-.progress {
-    border-radius: 8px;
-    overflow: hidden;
-}
-
-.progress-bar {
-    font-weight: bold;
-    font-size: 14px;
-}
-
-.card {
-    border: none;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-    border-radius: 12px;
-}
-
-.card-header {
-    border-radius: 12px 12px 0 0 !important;
-    font-weight: bold;
-}
-
-footer {
-    border-top: 2px solid #dee2e6;
-    margin-top: 50px;
-}
-
-.spinner-border {
-    border-width: 0.3em;
-}
-
-.btn {
-    border-radius: 8px;
-    padding: 10px 20px;
-    font-weight: 500;
-}
-
-.btn-lg {
-    padding: 12px 30px;
-    font-size: 1.1rem;
-}
-
-.alert {
-    border-radius: 8px;
-    border: none;
-}
-
+/* Polished Header */
 .navbar {
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    background: white;
+    border-bottom: 1px solid var(--border-color);
+    padding: 1rem 0;
 }
 
-/* Responsive adjustments */
-@media (max-width: 768px) {
-    .upload-area {
-        padding: 40px 15px;
-    }
-    
-    .explanation-card {
-        margin-bottom: 20px;
-    }
+.nav-brand-text {
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: var(--primary-blue);
 }
 
-/* Animation for results appearing */
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+/* Card System */
+.clinical-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
 }
 
-#resultsSection {
-    animation: fadeIn 0.5s ease-in;
+.section-label {
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    margin-bottom: 1rem;
+    display: block;
+}
+
+/* Diagnosis Highlight */
+.primary-diagnosis-val {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--text-main);
+    margin-bottom: 0;
+}
+
+.risk-badge {
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.8rem;
+}
+
+.risk-high { background: #fee2e2; color: #991b1b; }
+.risk-moderate { background: #fef3c7; color: #92400e; }
+.risk-low { background: #d1fae5; color: #065f46; }
+
+/* Minimal Progress Bars */
+.minimal-progress {
+    background: #f1f5f9;
+    height: 8px;
+    border-radius: 4px;
+}
+
+.minimal-bar {
+    background: var(--primary-blue);
+    border-radius: 4px;
+}
+
+/* XAI Toggle Tabs */
+.xai-nav .nav-link {
+    color: var(--text-muted);
+    border: none;
+    font-weight: 500;
+    padding: 8px 16px;
+    cursor: pointer;
+}
+
+.xai-nav .nav-link.active {
+    color: var(--primary-blue);
+    background: #eff6ff;
+    border-radius: 8px;
+}
+
+/* Upload Area */
+.dropzone {
+    border: 2px dashed var(--border-color);
+    border-radius: 12px;
+    padding: 40px;
+    text-align: center;
+    transition: 0.2s;
+}
+
+.dropzone:hover {
+    border-color: var(--primary-blue);
+    background: #f8faff;
 }

@@ -2,418 +2,211 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chest X-Ray Explainable AI</title>
+    <title>CoreXAI | Professional Diagnostics</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <!-- Header -->
-    <nav class="navbar navbar-dark bg-primary">
-        <div class="container-fluid">
-            <span class="navbar-brand mb-0 h1">
-                <i class="fas fa-x-ray"></i> Chest X-Ray Explainable AI System
-            </span>
-        </div>
-    </nav>
 
-    <div class="container mt-4">
-        <!-- Info Alert -->
-        <div class="alert alert-info" role="alert">
-            <i class="fas fa-info-circle"></i>
-            <strong>Multi-Disease Classification with Explainable AI</strong><br>
-            Upload a chest X-ray image to detect 8 thoracic conditions with visual explanations using Grad-CAM, LIME, and Integrated Gradients.
-        </div>
-
-        <!-- Upload Section -->
-        <div class="card mb-4">
-            <div class="card-header bg-primary text-white">
-                <h5><i class="fas fa-upload"></i> Upload Chest X-Ray</h5>
-            </div>
-            <div class="card-body">
-                <div class="row">
-                    <div class="col-md-8">
-                        <div class="upload-area" id="uploadArea">
-                            <i class="fas fa-cloud-upload-alt fa-3x mb-3"></i>
-                            <h5>Drag & Drop X-Ray Image Here</h5>
-                            <p>or click to browse</p>
-                            <input type="file" id="fileInput" accept=".png,.jpg,.jpeg,.dcm" hidden>
-                            <button class="btn btn-primary mt-2" onclick="document.getElementById('fileInput').click()">
-                                <i class="fas fa-folder-open"></i> Choose File
-                            </button>
-                        </div>
-                        <div id="selectedFile" class="mt-3" style="display:none;">
-                            <strong>Selected:</strong> <span id="fileName"></span>
-                            <button class="btn btn-success ms-3" id="analyzeBtn" onclick="analyzeImage()">
-                                <i class="fas fa-brain"></i> Analyze X-Ray
-                                </button>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="preview-container">
-                            <h6>Preview</h6>
-                            <img id="imagePreview" src="" alt="Preview" style="display:none; max-width: 100%; border-radius: 8px;">
-                            <div id="previewPlaceholder" class="text-center text-muted">
-                                <i class="fas fa-image fa-3x"></i>
-                                <p>No image selected</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Loading Spinner -->
-        <div id="loadingSection" style="display:none;" class="text-center my-5">
-            <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
-                <span class="visually-hidden">Loading...</span>
-            </div>
-            <h5 class="mt-3">Analyzing X-Ray...</h5>
-            <p class="text-muted">Generating predictions and explanations</p>
-        </div>
-
-        <!-- Results Section -->
-        <div id="resultsSection" style="display:none;">
-            <!-- Predictions -->
-            <div class="card mb-4">
-                <div class="card-header bg-success text-white">
-                    <h5><i class="fas fa-chart-bar"></i> Disease Detection Results</h5>
-                </div>
-                <div class="card-body">
-                    <div id="predictionsContainer"></div>
-                </div>
-            </div>
-
-            <!-- Explainability Visualizations -->
-            <div class="card mb-4">
-                <div class="card-header bg-info text-white">
-                    <h5><i class="fas fa-eye"></i> Explainable AI Visualizations</h5>
-                </div>
-                <div class="card-body">
-                    <p class="text-muted mb-4">
-                        These visualizations show which regions of the X-ray influenced the AI's predictions. <br>
-                        <strong>The input image and Grad-CAM are highlighted below, with LIME and Integrated Gradients shown underneath.</strong>
-                    </p>
-                    <div class="row mb-4 justify-content-center">
-                        <!-- Input and Grad-CAM side by side, visually highlighted -->
-                        <div class="col-md-5 mb-3">
-                            <div class="explanation-card border border-primary shadow p-2" style="background: #f8f9fa;">
-                                <h6 class="text-center text-primary">Input X-Ray</h6>
-                                <img id="imagePreviewResult" src="" alt="Input X-Ray" class="img-fluid rounded border border-primary" style="background: white;">
-                            </div>
-                        </div>
-                        <div class="col-md-5 mb-3">
-                            <div class="explanation-card border border-danger shadow p-2" style="background: #fff0f0;">
-                                <h6 class="text-center text-danger">Grad-CAM</h6>
-                                <img id="gradcamImg" src="" alt="Grad-CAM" class="img-fluid rounded border border-danger" style="background: white;">
-                                <p class="small mt-2 text-danger">
-                                    <i class="fas fa-info-circle"></i> Warmer colors indicate regions most important for classification.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <!-- LIME -->
-                        <div class="col-md-6 mb-3">
-                            <div class="explanation-card">
-                                <h6 class="text-center">LIME</h6>
-                                <p class="small text-muted">Local Interpretable Model-agnostic Explanations</p>
-                                <img id="limeImg" src="" alt="LIME" class="img-fluid rounded">
-                                <p class="small mt-2">
-                                    <i class="fas fa-info-circle"></i> Highlighted superpixels show contributing regions.
-                                </p>
-                            </div>
-                        </div>
-                        <!-- Integrated Gradients -->
-                        <div class="col-md-6 mb-3">
-                            <div class="explanation-card">
-                                <h6 class="text-center">Integrated Gradients</h6>
-                                <p class="small text-muted">Pixel-level Attribution</p>
-                                <img id="igImg" src="" alt="Integrated Gradients" class="img-fluid rounded">
-                                <p class="small mt-2">
-                                    <i class="fas fa-info-circle"></i> Shows cumulative contribution of each pixel.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Download Report Button -->
-            <div class="text-center mb-4">
-                <button class="btn btn-lg btn-primary" onclick="generateReport()">
-                    <i class="fas fa-file-pdf"></i> Download PDF Report
-                </button>
-            </div>
-        </div>
-
-        <!-- Error Alert -->
-        <div id="errorAlert" class="alert alert-danger" role="alert" style="display:none;">
-            <i class="fas fa-exclamation-triangle"></i>
-            <strong>Error:</strong> <span id="errorMessage"></span>
+<nav class="navbar mb-4">
+    <div class="container">
+        <span class="navbar-brand m-0 nav-brand-text d-flex align-items-center">
+            <img src="{{ url_for('static', filename='corexai.png') }}" alt="CoreXAI Logo" style="height:38px; width:auto; margin-right:10px; border-radius:6px; box-shadow:0 2px 8px rgba(80,80,120,0.07);">
+            CORE<span style="color:#64748b">XAI</span>
+        </span>
+        <div class="d-flex align-items-center">
+            <span class="text-muted small me-3">V2.0 PRO</span>
+            <div style="width:10px; height:10px; background:#10b981; border-radius:50%"></div>
         </div>
     </div>
+</nav>
 
-    <!-- Footer -->
-    <footer class="bg-light text-center py-3 mt-5">
-        <div class="container">
-            <p class="mb-0 text-muted">
-                <i class="fas fa-exclamation-circle"></i>
-                <strong>Disclaimer:</strong> This system is for educational and research purposes only. 
-                Not intended for clinical diagnosis. Always consult healthcare professionals.
-            </p>
+<div class="container">
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="clinical-card h-100">
+                <span class="section-label">01. Patient Scan</span>
+                <div class="dropzone" id="uploadArea">
+                    <i class="fas fa-file-medical fa-2x text-muted mb-3"></i>
+                    <p class="small text-muted mb-3">Upload DICOM/JPG Chest X-Ray</p>
+                    <input type="file" id="fileInput" hidden>
+                    <button class="btn btn-outline-primary btn-sm px-4" onclick="document.getElementById('fileInput').click()">Select File</button>
+                </div>
+
+                <div id="previewContainer" class="mt-4" style="display:none;">
+                    <img id="imagePreview" src="" class="img-fluid rounded border mb-3">
+                    <button class="btn btn-primary w-100" id="analyzeBtn" onclick="analyzeImage()">Run Diagnostics</button>
+                </div>
+            </div>
         </div>
-    </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        let selectedFile = null;
-        let currentPredictions = null;
-        let currentExplanations = null;
-        let currentFilename = null;
+        <div class="col-lg-8">
+            <div id="loadingSection" style="display:none;" class="clinical-card text-center py-5">
+                <div class="spinner-border text-primary mb-3" role="status"></div>
+                <p class="text-muted">Running neural diagnostic analysis...</p>
+            </div>
 
-        // Upload area drag and drop
-        const uploadArea = document.getElementById('uploadArea');
-        const fileInput = document.getElementById('fileInput');
-
-        uploadArea.addEventListener('click', () => fileInput.click());
-
-        uploadArea.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            uploadArea.classList.add('dragover');
-        });
-
-        uploadArea.addEventListener('dragleave', () => {
-            uploadArea.classList.remove('dragover');
-        });
-
-        uploadArea.addEventListener('drop', (e) => {
-            e.preventDefault();
-            uploadArea.classList.remove('dragover');
-            
-            const files = e.dataTransfer.files;
-            if (files.length > 0) {
-                handleFileSelect(files[0]);
-            }
-        });
-
-        fileInput.addEventListener('change', (e) => {
-            if (e.target.files.length > 0) {
-                handleFileSelect(e.target.files[0]);
-            }
-        });
-
-        function handleFileSelect(file) {
-            // Validate file type
-            const validTypes = ['image/png', 'image/jpeg', 'image/jpg'];
-            if (!validTypes.includes(file.type)) {
-                showError('Please select a valid image file (PNG, JPG, JPEG)');
-                return;
-            }
-
-            // Validate file size (16MB max)
-            if (file.size > 16 * 1024 * 1024) {
-                showError('File size must be less than 16MB');
-                return;
-            }
-
-            selectedFile = file;
-            document.getElementById('fileName').textContent = file.name;
-            document.getElementById('selectedFile').style.display = 'block';
-
-            // Show preview
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                document.getElementById('imagePreview').src = e.target.result;
-                document.getElementById('imagePreview').style.display = 'block';
-                document.getElementById('previewPlaceholder').style.display = 'none';
-            };
-            reader.readAsDataURL(file);
-
-            // Hide previous results
-            document.getElementById('resultsSection').style.display = 'none';
-            document.getElementById('errorAlert').style.display = 'none';
-        }
-
-        async function analyzeImage() {
-            if (!selectedFile) {
-                showError('Please select an image first');
-                return;
-            }
-
-            // Show loading
-            document.getElementById('loadingSection').style.display = 'block';
-            document.getElementById('resultsSection').style.display = 'none';
-            document.getElementById('errorAlert').style.display = 'none';
-            document.getElementById('analyzeBtn').disabled = true;
-
-            // Prepare form data
-            const formData = new FormData();
-            formData.append('file', selectedFile);
-
-            try {
-                const response = await fetch('/api/predict', {
-                    method: 'POST',
-                    body: formData
-                });
-
-                const data = await response.json();
-
-                if (!response.ok) {
-                    throw new Error(data.error || 'Analysis failed');
-                }
-
-                if (data.success) {
-                    currentPredictions = data.predictions;
-                    currentExplanations = data.explanations;
-                    currentFilename = data.filename;
-                    displayResults(data);
-                } else {
-                    throw new Error(data.error || 'Unknown error occurred');
-                }
-
-            } catch (error) {
-                console.error('Error:', error);
-                showError(error.message);
-            } finally {
-                document.getElementById('loadingSection').style.display = 'none';
-                document.getElementById('analyzeBtn').disabled = false;
-            }
-        }
-
-        function displayResults(data) {
-            // Display predictions
-            const predictionsContainer = document.getElementById('predictionsContainer');
-            predictionsContainer.innerHTML = '';
-
-            // Sort predictions by probability
-            const sortedPredictions = Object.entries(data.predictions)
-                .sort((a, b) => b[1] - a[1]);
-
-            sortedPredictions.forEach(([disease, probability]) => {
-                const percentage = (probability * 100).toFixed(1);
-                let progressBarClass = 'bg-success';
-                let riskLevel = 'Low Risk';
-
-                if (probability > 0.7) {
-                    progressBarClass = 'bg-danger';
-                    riskLevel = 'High Risk';
-                } else if (probability > 0.4) {
-                    progressBarClass = 'bg-warning';
-                    riskLevel = 'Medium Risk';
-                }
-
-                const predictionHTML = `
-                    <div class="mb-3">
-                        <div class="d-flex justify-content-between mb-1">
-                            <strong>${disease}</strong>
-                            <span class="badge ${progressBarClass}">${riskLevel}</span>
+            <div id="resultsSection" style="display:none;">
+                <div class="clinical-card mb-4">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <span class="section-label">02. Primary Finding</span>
+                            <h1 id="topDiseaseName" class="primary-diagnosis-val">Finding...</h1>
+                            <p id="confidenceText" class="text-muted small mt-2"></p>
                         </div>
-                        <div class="progress" style="height: 25px;">
-                            <div class="progress-bar ${progressBarClass}" 
-                                 role="progressbar" 
-                                 style="width: ${percentage}%"
-                                 aria-valuenow="${percentage}" 
-                                 aria-valuemin="0" 
-                                 aria-valuemax="100">
-                                ${percentage}%
+                        <span id="riskBadge" class="risk-badge">Analysis Pending</span>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="clinical-card h-100">
+                            <span class="section-label">03. All Probabilities</span>
+                            <div id="predictionsList"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="clinical-card h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="section-label m-0">04. XAI Interpretation</span>
+                                <div class="xai-nav d-flex gap-2">
+                                    <span class="nav-link active small" onclick="switchXAI('gradcam', this)">CAM</span>
+                                    <span class="nav-link small" onclick="switchXAI('lime', this)">LIME</span>
+                                    <span class="nav-link small" onclick="switchXAI('ig', this)">IG</span>
+                                </div>
+                            </div>
+                            <div class="text-center bg-light rounded p-2">
+                                <img id="xaiDisplay" src="" class="img-fluid rounded shadow-sm">
                             </div>
                         </div>
                     </div>
-                `;
-                predictionsContainer.innerHTML += predictionHTML;
-            });
-
-
-            // Display explanations
-            document.getElementById('gradcamImg').src = 'data:image/png;base64,' + data.explanations.gradcam;
-            document.getElementById('limeImg').src = 'data:image/png;base64,' + data.explanations.lime;
-            document.getElementById('igImg').src = 'data:image/png;base64,' + data.explanations.integrated_gradients;
-
-            // Show input image in results section (side by side with Grad-CAM)
-            // Use the preview image src (already loaded by FileReader)
-            document.getElementById('imagePreviewResult').src = document.getElementById('imagePreview').src;
-
-            // Show results section
-            document.getElementById('resultsSection').style.display = 'block';
-
-            // Scroll to results
-            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
-        }
-
-        async function generateReport() {
-            if (!currentPredictions || !currentExplanations || !currentFilename) {
-                showError('No analysis results available. Please analyze an image first.');
-                return;
-            }
-
-            try {
-                const response = await fetch('/api/generate-report', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        predictions: currentPredictions,
-                        explanations: currentExplanations,
-                        filename: currentFilename
-                    })
-                });
-
-                if (!response.ok) {
-                    const data = await response.json();
-                    throw new Error(data.error || 'Report generation failed');
-                }
-
-                // Download the PDF
-                const blob = await response.blob();
-                const url = window.URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `chest_xray_report_${new Date().getTime()}.pdf`;
-                document.body.appendChild(a);
-                a.click();
-                window.URL.revokeObjectURL(url);
-                document.body.removeChild(a);
-
-                // Show success message
-                showSuccess('Report downloaded successfully!');
-
-            } catch (error) {
-                console.error('Error generating report:', error);
-                showError(error.message);
-            }
-        }
-
-        function showError(message) {
-            document.getElementById('errorMessage').textContent = message;
-            document.getElementById('errorAlert').style.display = 'block';
-            document.getElementById('errorAlert').scrollIntoView({ behavior: 'smooth' });
-        }
-
-        function showSuccess(message) {
-            const alertHTML = `
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    <i class="fas fa-check-circle"></i>
-                    <strong>Success!</strong> ${message}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
-            `;
-            document.querySelector('.container').insertAdjacentHTML('afterbegin', alertHTML);
-        }
 
-        // Check API health on load
-        window.addEventListener('load', async () => {
-            try {
-                const response = await fetch('/api/health');
-                const data = await response.json();
-                console.log('API Health:', data);
-            } catch (error) {
-                console.error('API health check failed:', error);
-                showError('Failed to connect to backend API');
-            }
+                <div class="mt-4">
+                    <button class="btn btn-dark w-100 py-3" onclick="generateReport()">
+                        <i class="fas fa-file-pdf me-2"></i> DOWNLOAD CLINICAL REPORT (PDF)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let globalData = null;
+
+    // Handle File Preview
+    document.getElementById('fileInput').addEventListener('change', function(e) {
+        if (e.target.files[0]) {
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                document.getElementById('imagePreview').src = ev.target.result;
+                document.getElementById('previewContainer').style.display = 'block';
+            };
+            reader.readAsDataURL(e.target.files[0]);
+        }
+    });
+
+    async function analyzeImage() {
+        const file = document.getElementById('fileInput').files[0];
+        const formData = new FormData();
+        formData.append('file', file);
+
+        document.getElementById('loadingSection').style.display = 'block';
+        document.getElementById('resultsSection').style.display = 'none';
+
+        const res = await fetch('/api/predict', { method: 'POST', body: formData });
+        globalData = await res.json();
+        
+        if (globalData.success) {
+            renderResults();
+        }
+    }
+
+    function renderResults() {
+        document.getElementById('loadingSection').style.display = 'none';
+        document.getElementById('resultsSection').style.display = 'block';
+
+        const top = globalData.result.diseases[0];
+        const prob = (top[1] * 100).toFixed(1);
+
+        // Update Header
+        document.getElementById('topDiseaseName').innerText = top[0];
+        
+        // Risk Logic
+        const badge = document.getElementById('riskBadge');
+        if (prob > 70) { badge.innerText = "HIGH RISK"; badge.className = "risk-badge risk-high"; }
+        else if (prob > 30) { badge.innerText = "MODERATE RISK"; badge.className = "risk-badge risk-moderate"; }
+        else { badge.innerText = "LOW RISK"; badge.className = "risk-badge risk-low"; }
+
+        document.getElementById('confidenceText').innerText = `Model is ${prob}% confident in this finding based on visual biomarkers.`;
+
+        // Render List
+        const list = document.getElementById('predictionsList');
+        list.innerHTML = '';
+        globalData.result.diseases.slice(0, 5).forEach(([name, val]) => {
+            const p = (val * 100).toFixed(0);
+            list.innerHTML += `
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span>${name}</span>
+                        <span class="fw-bold">${p}%</span>
+                    </div>
+                    <div class="minimal-progress"><div class="minimal-bar h-100" style="width:${p}%"></div></div>
+                </div>`;
         });
-    </script>
+
+        // Default XAI
+        switchXAI('gradcam', document.querySelector('.xai-nav .active'));
+    }
+
+    function switchXAI(type, el) {
+        // Toggle Active UI
+        document.querySelectorAll('.xai-nav .nav-link').forEach(n => n.classList.remove('active'));
+        el.classList.add('active');
+
+        // Toggle Image
+        const imgKey = type === 'ig' ? 'integrated_gradients' : type;
+        document.getElementById('xaiDisplay').src = 'data:image/png;base64,' + globalData.explanations[imgKey];
+    }
+
+    async function generateReport() {
+        if (!globalData || !globalData.raw_predictions || !globalData.explanations || !globalData.filename) {
+            alert('No analysis results available. Please run diagnostics first.');
+            return;
+        }
+        try {
+            const response = await fetch('/api/generate-report', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    predictions: globalData.raw_predictions,
+                    explanations: globalData.explanations,
+                    filename: globalData.filename
+                })
+            });
+            if (!response.ok) {
+                let msg = 'Report generation failed';
+                try {
+                    const data = await response.json();
+                    msg = data.error || msg;
+                } catch {}
+                throw new Error(msg);
+            }
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `chest_xray_report_${new Date().getTime()}.pdf`;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+        } catch (error) {
+            alert('Error generating report: ' + error.message);
+        }
+    }
+</script>
 </body>
 </html>
